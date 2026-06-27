@@ -1,0 +1,36 @@
+# =============================================================================
+# Yosys Synthesis Script — v1: Pipelined Scalar MAC
+# Target: SkyWater Sky130 130nm open-source PDK
+#
+# Usage:
+#   cd simd-mac-accelerator
+#   yosys synthesis/synth_mac.ys
+#
+# Output: synthesis/reports/mac_synthesis.txt
+# =============================================================================
+
+# Read RTL
+read_verilog src/pipelined_mac.v
+
+# Set top module
+hierarchy -check -top pipelined_mac
+
+# Generic synthesis (technology-independent)
+proc
+flatten
+opt
+
+# Technology mapping (generic gates — Sky130 liberty not required for cell count)
+synth -top pipelined_mac
+
+# Optimize with ABC (includes retiming for timing improvement)
+abc -dff
+
+# Final optimization pass
+opt_clean -purge
+
+# Print synthesis statistics
+stat
+
+# Write report
+tee -o synthesis/reports/mac_synthesis.txt stat

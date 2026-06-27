@@ -1,0 +1,36 @@
+# =============================================================================
+# Yosys Synthesis Script — v2: 4-Wide SIMD Vector MAC
+# Target: SkyWater Sky130 130nm open-source PDK
+#
+# Usage:
+#   cd simd-mac-accelerator
+#   yosys synthesis/synth_vector_mac.ys
+#
+# Output: synthesis/reports/vector_mac_synthesis.txt
+# =============================================================================
+
+# Read RTL
+read_verilog src/vector_mac_4wide.v
+
+# Set top module
+hierarchy -check -top vector_mac_4wide
+
+# Generic synthesis
+proc
+flatten
+opt
+
+# Technology mapping with ABC retiming
+synth -top vector_mac_4wide
+
+# Optimize with ABC (retiming gives ~20% timing improvement per ABC docs)
+abc -dff
+
+# Final cleanup
+opt_clean -purge
+
+# Print synthesis statistics
+stat
+
+# Write report
+tee -o synthesis/reports/vector_mac_synthesis.txt stat
